@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1128"><title>FOUX MGR</title>
+<style>
+:root{--bg:#0a1128;--s1:#10172e;--s2:#171f3a;--ln:#26304f;--gold:#d4af37;--tx:#eef1f8;--mu:#8b95b3;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5a524}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Roboto,sans-serif;overflow-x:hidden}
+.scr{position:fixed;inset:0;display:none;flex-direction:column}.scr.on{display:flex}
+.ctr{align-items:center;justify-content:center;text-align:center;padding:24px}
+.logo{font-size:34px;font-weight:800;letter-spacing:5px;color:var(--gold)}.sub{font-size:11px;letter-spacing:3px;color:var(--mu);margin-top:4px}
+.spin{width:36px;height:36px;border:3px solid var(--ln);border-top-color:var(--gold);border-radius:50%;animation:r 1s linear infinite;margin:24px auto 0}
+@keyframes r{to{transform:rotate(360deg)}}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:4px 0 10px;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:80px}
+label{display:block;font-size:12px;color:var(--mu)}
+.btn{background:var(--gold);color:#1a1400;border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn.ghost{background:var(--s2);color:var(--tx);border:1px solid var(--ln)}.btn.red{background:#3a1620;color:var(--bad)}.btn.sm{padding:7px 10px;font-size:13px}
+.box{width:100%;max-width:380px;background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:22px;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#hd{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--s1);border-bottom:1px solid var(--ln)}
+#hd b{color:var(--gold);letter-spacing:3px}.pill{font-size:11px;padding:4px 9px;border-radius:99px;background:var(--s2);border:1px solid var(--ln)}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 20px;position:relative}
+#bg{position:fixed;inset:0;background:center/cover;opacity:.28;display:none;pointer-events:none}
+#main>*{position:relative}
+#nav{display:flex;background:var(--s1);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;background:0;border:0;padding:8px 0;color:var(--mu);font-size:10px;position:relative}#nav button i{display:block;font-style:normal;font-size:20px}
+#nav button.on{color:var(--gold)}.bdg{position:absolute;top:2px;right:18%;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:13px;margin-bottom:10px;word-break:break-word}
+.st small{color:var(--mu);display:block;font-size:11px}.st b{font-size:16px;color:var(--gold)}
+h4{margin:16px 0 8px;color:var(--gold)}.mu{color:var(--mu);font-size:12px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700}.PAID,.COMPLETED{background:#12362a;color:var(--ok)}.PENDING{background:#3a2c0e;color:var(--warn)}.HIGH{background:#3a1620;color:var(--bad)}
+.ctl{display:flex;gap:8px;margin-bottom:10px}.ctl>*{margin:0;flex:1}.ctl .btn{flex:0 0 auto}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:9}#modal.on{display:flex}
+.sheet{background:var(--s1);width:100%;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:2px solid var(--gold)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--gold);color:#1a1400;padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:20;max-width:90%}
+</style></head><body>
+<div id="splash" class="scr on ctr"><div class="logo">FOUX MGR</div><div class="sub">SMART MANAGEMENT SYSTEM</div><div class="spin"></div></div>
+<div id="auth" class="scr ctr"><div class="logo">FOUX MGR</div><div class="sub" style="margin-bottom:20px">SMART MANAGEMENT SYSTEM</div>
+<div class="box"><label>Email<input id="em" type="email" autocomplete="username"></label><label>Password (min 6)<input id="pw" type="password" autocomplete="current-password"></label>
+<div class="row"><button class="btn" data-a="login">Sign in</button><button class="btn ghost" data-a="register">Register</button></div>
+<p style="text-align:center;margin:14px 0 0"><a href="#" data-a="reset" style="color:var(--gold)">Forgot password?</a></p></div></div>
+<div id="pending" class="scr ctr"><div class="logo">FOUX MGR</div><p>Your account is waiting for administrator approval.</p><button class="btn ghost" data-a="logout">Sign out</button></div>
+<div id="err" class="scr ctr"><div class="logo">!</div><p id="errt"></p><button class="btn" onclick="location.reload()">Reload</button></div>
+<div id="app" class="scr"><div id="hd"><b>FOUX MGR</b><span class="pill" id="sync">…</span></div><div id="bg"></div><div id="main"></div><div id="nav"></div></div>
+<div id="modal"></div><div id="toast"></div><input type="file" id="bgf" accept="image/*" hidden>
+<script type="module">
+/* ====== FIREBASE CONFIG: replace the 5 placeholders ====== */
+const CFG={apiKey:"AIzaSyB6C6ieaCX9Nw3T9xA6O6jjwwngfCZf2U0",authDomain:"foux-mgr.firebaseapp.com",projectId:"foux-mgr",messagingSenderId:"838936514404",appId:"1:838936514404:web:e982d105a7539131b6f471"};
+const V="10.12.2",G="https://www.gstatic.com/firebasejs/"+V+"/";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)};
+const fail=m=>{$('#errt').textContent=m;show('err')};
+window.addEventListener('error',e=>toast('Error: '+e.message));
+const splash=new Promise(r=>setTimeout(r,1300));
+let A,F,app,auth,db;
+try{
+ if(CFG.apiKey.startsWith('YOUR_'))throw new Error('Firebase is not configured. Edit CFG at the top of the script in index.html.');
+ A=await import(G+"firebase-auth.js");F=await import(G+"firebase-firestore.js");
+ const {initializeApp}=await import(G+"firebase-app.js");
+ app=initializeApp(CFG);auth=A.initializeAuth(app,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence,A.inMemoryPersistence]});
+ try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){db=F.getFirestore(app)}
+}catch(e){await splash;fail(e.message)}
+if(db){
+const S={p:null,accounts:[],notes:[],tasks:[],notifications:[],users:[],reads:{},bg:null,tab:'home',f:{},un:[],live:false,adm:false};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=(t,n)=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=c=>'LKR '+((c||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ts=x=>x&&x.toDate?x.toDate().toLocaleString():'…';
+const isAdmin=()=>S.p&&S.p.role=='admin';
+const put=(col,id,d)=>id?F.updateDoc(F.doc(db,col,id),{...d,updatedAt:F.serverTimestamp()}):F.addDoc(F.collection(db,col),{...d,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp(),createdBy:auth.currentUser.email});
+const del=(col,id)=>F.deleteDoc(F.doc(db,col,id));
+const find=(c,id)=>S[c].find(x=>x.id==id)||{};
+
+/* ---- modal helpers ---- */
+const close=()=>{$('#modal').classList.remove('on');$('#modal').innerHTML=''};
+function ask(msg){return new Promise(r=>{const m=$('#modal');m.innerHTML='<div class="sheet"><p>'+esc(msg)+'</p><div class="row"><button class="btn ghost" id="n">Cancel</button><button class="btn red" id="y">Delete</button></div></div>';m.classList.add('on');$('#n').onclick=()=>{close();r(false)};$('#y').onclick=()=>{close();r(true)}})}
+function form(title,fields,v,save){const m=$('#modal');
+ m.innerHTML='<div class="sheet"><h3 style="margin-top:0">'+esc(title)+'</h3><form id="f">'+fields.map(f=>'<label>'+f.l+(f.t=='textarea'?'<textarea name="'+f.k+'" maxlength="2000">'+esc(v[f.k])+'</textarea>':f.t=='select'?'<select name="'+f.k+'">'+f.o.map(o=>'<option'+(o==v[f.k]?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input name="'+f.k+'" type="'+f.t+'" maxlength="200" value="'+esc(v[f.k])+'"'+(f.r?' required':'')+(f.t=='number'?' step="0.01" min="0.01"':'')+'>')+'</label>').join('')+'<div class="row"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn">Save</button></div></form></div>';
+ m.classList.add('on');
+ $('#f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  try{const p=save(d);close();Promise.resolve(p).catch(x=>toast(x.message))}catch(x){toast(x.message)}}}
+
+/* ---- data forms ---- */
+const accF=[{k:'desc',l:'Description',t:'text',r:1},{k:'amount',l:'Amount (LKR)',t:'number',r:1},{k:'due',l:'Due date',t:'date',r:1},{k:'status',l:'Status',t:'select',o:['PENDING','PAID']},{k:'remarks',l:'Remarks',t:'textarea'}];
+const noteF=[{k:'title',l:'Title',t:'text',r:1},{k:'body',l:'Description',t:'textarea'}];
+const taskF=[{k:'title',l:'Title',t:'text',r:1},{k:'body',l:'Description',t:'textarea'},{k:'due',l:'Due date',t:'date',r:1},{k:'priority',l:'Priority',t:'select',o:['LOW','MEDIUM','HIGH']}];
+function accSave(id){return d=>{const c=Math.round(parseFloat(d.amount)*100);if(!isFinite(c)||c<=0)throw new Error('Enter a valid amount');return put('accounts',id,{desc:d.desc.trim(),cents:c,due:d.due,status:d.status,remarks:d.remarks||''})}}
+
+/* ---- reminders (derived, so they never duplicate; read state synced in Firestore) ---- */
+function reminders(){const t=today(),n3=addDays(t,3),r=[];
+ S.accounts.filter(a=>a.status!='PAID').forEach(a=>{if(a.due<t)r.push({id:'po-'+a.id+'-'+a.due,m:'Overdue payment: '+a.desc+' ('+fmt(a.cents)+', due '+a.due+')'});else if(a.due<=n3)r.push({id:'pu-'+a.id+'-'+a.due,m:'Payment due soon: '+a.desc+' ('+fmt(a.cents)+', due '+a.due+')'})});
+ S.tasks.filter(a=>a.status!='COMPLETED').forEach(a=>{if(a.due<t)r.push({id:'to-'+a.id+'-'+a.due,m:'Overdue task: '+a.title});else if(a.due<=n3)r.push({id:'tu-'+a.id+'-'+a.due,m:'Task due soon: '+a.title+' ('+a.due+')'})});
+ S.notes.filter(n=>n.pinned).forEach(n=>r.push({id:'n-'+n.id,m:'Important note: '+n.title}));return r}
+const unread=()=>reminders().filter(r=>!(S.reads[r.id]||[]).includes(auth.currentUser.uid));
+const markRead=ids=>ids.forEach(i=>F.setDoc(F.doc(db,'notifications',i),{readBy:F.arrayUnion(auth.currentUser.uid),updatedAt:F.serverTimestamp()},{merge:true}).catch(e=>toast(e.message)));
+
+/* ---- cards ---- */
+const accCard=a=>{const od=a.status!='PAID'&&a.due<today();return '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(a.desc)+'</b><span class="tag '+a.status+'">'+a.status+'</span></div><div style="color:var(--gold);font-size:18px;font-weight:700">'+fmt(a.cents)+'</div><div class="mu" style="'+(od?'color:var(--bad)':'')+'">Due '+esc(a.due)+(od?' · OVERDUE':'')+'</div>'+(a.remarks?'<div>'+esc(a.remarks)+'</div>':'')+'<div class="mu">By '+esc(a.createdBy)+' · Created '+ts(a.createdAt)+' · Updated '+ts(a.updatedAt)+'</div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="togAcc" data-id="'+a.id+'">'+(a.status=='PAID'?'Mark pending':'Mark paid')+'</button><button class="btn sm ghost" data-a="editAcc" data-id="'+a.id+'">Edit</button><button class="btn sm red" data-a="delAcc" data-id="'+a.id+'">Delete</button></div></div>'};
+const noteCard=n=>'<div class="card"><b>'+(n.pinned?'📌 ':'')+esc(n.title)+'</b><div>'+esc(n.body)+'</div><div class="mu">Created '+ts(n.createdAt)+' · Modified '+ts(n.updatedAt)+'</div><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="pinNote" data-id="'+n.id+'">'+(n.pinned?'Unpin':'Pin')+'</button><button class="btn sm ghost" data-a="editNote" data-id="'+n.id+'">Edit</button><button class="btn sm red" data-a="delNote" data-id="'+n.id+'">Delete</button></div></div>';
+const taskCard=(k,full)=>{const od=k.status!='COMPLETED'&&k.due<today();return '<div class="card" style="'+(k.priority=='HIGH'&&k.status!='COMPLETED'?'border-color:var(--bad)':'')+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(k.title)+'</b><span><span class="tag '+k.priority+'">'+k.priority+'</span> <span class="tag '+k.status+'">'+k.status+'</span></span></div>'+(k.body?'<div>'+esc(k.body)+'</div>':'')+'<div class="mu" style="'+(od?'color:var(--bad)':'')+'">Due '+esc(k.due)+(od?' · OVERDUE':'')+'</div>'+(full?'<div class="mu">Created '+ts(k.createdAt)+' · Updated '+ts(k.updatedAt)+'</div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="doneTask" data-id="'+k.id+'">'+(k.status=='COMPLETED'?'Reopen':'Complete')+'</button><button class="btn sm ghost" data-a="editTask" data-id="'+k.id+'">Edit</button><button class="btn sm red" data-a="delTask" data-id="'+k.id+'">Delete</button></div>':'')+'</div>'};
+const empty=m=>'<p class="mu" style="text-align:center;padding:24px">'+m+'</p>';
+
+/* ---- views ---- */
+const tabs=[['home','🏠','Home'],['accounts','💰','Accounts'],['notes','📝','Notes'],['todo','✅','To-do'],['ntf','🔔','Alerts'],['set','⚙️','Settings']];
+const CTL={home:'',accounts:'<input data-f="q" placeholder="Search…"><select data-f="st"><option value="">All</option><option>PENDING</option><option>PAID</option><option value="OD">Overdue</option></select><button class="btn" data-a="addAcc">＋</button>',
+ notes:'<input data-f="q" placeholder="Search notes…"><button class="btn" data-a="addNote">＋</button>',
+ todo:'<input data-f="q" placeholder="Search…"><select data-f="pr"><option value="">Priority</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select><select data-f="st"><option value="">Status</option><option>PENDING</option><option>COMPLETED</option></select><button class="btn" data-a="addTask">＋</button>',
+ ntf:'<button class="btn ghost" data-a="readAll">Mark all read</button>',set:''};
+function go(t,push=true){S.tab=t;S.f={};if(push)history.pushState({t},'');build()}
+function build(){$('#nav').innerHTML=tabs.map(t=>'<button data-a="tab" data-id="'+t[0]+'" class="'+(S.tab==t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+'<span class="bdg" id="b-'+t[0]+'" style="display:none"></span></button>').join('');
+ $('#main').innerHTML='<div class="ctl">'+CTL[S.tab]+'</div><div id="list"></div>';refresh()}
+function stats(){const t=today(),sum=a=>a.reduce((s,x)=>s+(x.cents||0),0),P=S.accounts.filter(x=>x.status!='PAID'),D=S.accounts.filter(x=>x.status=='PAID'),O=P.filter(x=>x.due<t),U=P.filter(x=>x.due>=t&&x.due<=addDays(t,7)),M=S.accounts.filter(x=>(x.due||'').slice(0,7)==t.slice(0,7));
+ const st=[['Total expenses',fmt(sum(S.accounts))],['Total paid',fmt(sum(D))],['Total pending',fmt(sum(P))],['Pending / Paid',P.length+' / '+D.length],['Overdue',fmt(sum(O))],['Overdue count',O.length],['Upcoming (7 days)',U.length+' · '+fmt(sum(U))],['This month',fmt(sum(M))]];
+ return '<div class="grid">'+st.map(s=>'<div class="card st" style="margin:0"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>').join('')+'</div>'}
+function home(){const t=today(),T=S.tasks.filter(k=>k.status!='COMPLETED'),sec=(h,a,f)=>'<h4>'+h+' ('+a.length+')</h4>'+(a.length?a.map(f).join(''):'<p class="mu">Nothing here.</p>');
+ return stats()+sec('📌 Important notes',S.notes.filter(n=>n.pinned),noteCard).replace(/<div class="row" style="margin-top:8px">.*?<\/div>/g,'')+sec('Today\'s tasks',T.filter(k=>k.due==t),taskCard)+sec('Upcoming tasks',T.filter(k=>k.due>t),taskCard)+sec('Overdue tasks',T.filter(k=>k.due<t),taskCard)+sec('High priority',T.filter(k=>k.priority=='HIGH'),taskCard)}
+function settings(){let h='<div class="card"><b>'+esc(auth.currentUser.email)+'</b><div class="mu">Role: '+esc(S.p.role)+'</div><button class="btn ghost" style="margin-top:10px" data-a="logout">Sign out</button></div>';
+ if(isAdmin()){h+='<h4>Homepage background</h4><div class="card"><div class="row"><button class="btn" data-a="bgPick">Choose image</button><button class="btn ghost" data-a="bgReset">Reset</button></div><p class="mu">Compressed to under 400 KB and shared with every phone.</p></div><h4>Users</h4>'+S.users.map(u=>{const me=u.id==auth.currentUser.uid;return '<div class="card"><b>'+esc(u.name||u.email)+'</b><div class="mu">'+esc(u.email)+' · '+esc(u.role)+' · '+(u.active?'active':'inactive')+'</div>'+(me?'':'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="uAct" data-id="'+u.id+'">'+(u.active?'Deactivate':'Activate')+'</button><button class="btn sm ghost" data-a="uRole" data-id="'+u.id+'">Make '+(u.role=='admin'?'user':'admin')+'</button><button class="btn sm red" data-a="uDel" data-id="'+u.id+'">Remove</button></div>')+'</div>'}).join('')}
+ return h}
+function refresh(){const l=$('#list');if(!l||!S.p)return;const q=(S.f.q||'').toLowerCase(),t=today();let h='';
+ if(S.tab=='home')h=home();
+ else if(S.tab=='accounts'){const a=S.accounts.filter(x=>(!q||(x.desc+' '+x.remarks).toLowerCase().includes(q))&&(!S.f.st||(S.f.st=='OD'?(x.status!='PAID'&&x.due<t):x.status==S.f.st))).sort((a,b)=>(a.due||'').localeCompare(b.due||''));h=a.length?a.map(accCard).join(''):empty('No expenses found. Tap ＋ to add one.')}
+ else if(S.tab=='notes'){const a=S.notes.filter(n=>!q||(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));h=a.length?a.map(noteCard).join(''):empty('No notes yet.')}
+ else if(S.tab=='todo'){const a=S.tasks.filter(k=>(!q||(k.title+' '+k.body).toLowerCase().includes(q))&&(!S.f.pr||k.priority==S.f.pr)&&(!S.f.st||k.status==S.f.st)).sort((a,b)=>(a.due||'').localeCompare(b.due||''));h=a.length?a.map(k=>taskCard(k,1)).join(''):empty('No tasks yet.')}
+ else if(S.tab=='ntf'){const u=auth.currentUser.uid,r=reminders();h=r.length?r.map(x=>{const rd=(S.reads[x.id]||[]).includes(u);return '<div class="card" style="'+(rd?'opacity:.55':'border-color:var(--gold)')+'">'+esc(x.m)+(rd?'':'<div><button class="btn sm ghost" style="margin-top:6px" data-a="read" data-id="'+x.id+'">Mark read</button></div>')+'</div>'}).join(''):empty('You are all caught up.')}
+ else h=settings();
+ l.innerHTML=h;const n=unread().length,b=$('#b-ntf');if(b){b.textContent=n;b.style.display=n?'block':'none'}
+ const bg=$('#bg');if(S.bg&&S.bg.startsWith('data:image/')&&S.tab=='home'){bg.style.backgroundImage='url("'+S.bg+'")';bg.style.display='block'}else bg.style.display='none'}
+function syncUI(c){const p=$('#sync');if(!navigator.onLine){p.textContent='● Offline';p.style.color='var(--warn)'}else if(c){p.textContent='● Syncing…';p.style.color='var(--warn)'}else{p.textContent='● Live';p.style.color='var(--ok)'}}
+addEventListener('online',()=>syncUI(0));addEventListener('offline',()=>syncUI(1));
+
+/* ---- realtime ---- */
+function startLive(){if(S.live)return;S.live=true;
+ ['accounts','notes','tasks'].forEach(c=>S.un.push(F.onSnapshot(F.collection(db,c),{includeMetadataChanges:true},s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));syncUI(s.metadata.fromCache||s.metadata.hasPendingWrites);refresh()},e=>toast(c+': '+e.message))));
+ S.un.push(F.onSnapshot(F.collection(db,'notifications'),s=>{S.reads={};s.docs.forEach(d=>S.reads[d.id]=d.data().readBy||[]);refresh()},e=>toast(e.message)));
+ S.un.push(F.onSnapshot(F.doc(db,'settings','background'),s=>{S.bg=s.exists()?s.data().data:null;refresh()},e=>toast(e.message)))}
+function startAdmin(){if(S.adm)return;S.adm=true;S.un.push(F.onSnapshot(F.collection(db,'users'),s=>{S.users=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},e=>toast(e.message)))}
+function stopLive(){S.un.forEach(u=>u());S.un=[];S.live=false;S.adm=false}
+
+A.onAuthStateChanged(auth,async u=>{await splash;stopLive();
+ if(!u){show('auth');return}
+ S.un.push(F.onSnapshot(F.doc(db,'users',u.uid),s=>{
+  if(!s.exists()){F.setDoc(F.doc(db,'users',u.uid),{email:u.email,name:(u.email||'').split('@')[0],role:'user',active:false,createdAt:F.serverTimestamp()}).catch(e=>toast(e.message));return}
+  S.p=s.data();
+  if(S.p.active){startLive();if(S.p.role=='admin')startAdmin();if(!$('#app').classList.contains('on')){show('app');history.replaceState({t:'home'},'');go('home',false)}else if(S.tab=='set')refresh()}
+  else{show('pending')}},e=>fail('Cannot read your profile: '+e.message)))});
+
+/* ---- actions ---- */
+const authErr=e=>toast(({'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'Email already registered.','auth/weak-password':'Password needs 6+ characters.','auth/invalid-email':'Invalid email.','auth/network-request-failed':'No internet connection.'})[e.code]||e.message);
+function resizeImg(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{let sc=Math.min(1,1280/Math.max(im.width,im.height)),q=.8;
+ for(let i=0;i<12;i++){const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',q);
+  if(d.length*.75<=400*1024){URL.revokeObjectURL(u);return res(d)}q=Math.max(.3,q-.1);sc*=.85}
+ rej(new Error('Image could not be compressed under 400 KB'))};im.onerror=()=>rej(new Error('Not a valid image'));im.src=u})}
+$('#bgf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!isAdmin())return;
+ try{const d=await resizeImg(f);toast('Uploading…');await F.setDoc(F.doc(db,'settings','background'),{data:d,bytes:Math.round(d.length*.75),updatedAt:F.serverTimestamp(),by:auth.currentUser.email});toast('Background updated')}catch(x){toast(x.message)}};
+const A_={
+ tab:id=>go(id),close,
+ login:()=>A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value).catch(authErr),
+ register:()=>A.createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value).then(()=>toast('Registered. Ask the admin to activate you.')).catch(authErr),
+ reset:()=>{const e=$('#em').value.trim();if(!e)return toast('Enter your email first');A.sendPasswordResetEmail(auth,e).then(()=>toast('Reset email sent')).catch(authErr)},
+ logout:()=>{stopLive();A.signOut(auth)},
+ addAcc:()=>form('Add expense',accF,{status:'PENDING',due:today()},accSave()),
+ editAcc:id=>form('Edit expense',accF,{...find('accounts',id),amount:(find('accounts',id).cents/100).toFixed(2)},accSave(id)),
+ delAcc:async id=>{if(await ask('Delete this expense?'))del('accounts',id).catch(e=>toast(e.message))},
+ togAcc:id=>put('accounts',id,{status:find('accounts',id).status=='PAID'?'PENDING':'PAID'}).catch(e=>toast(e.message)),
+ addNote:()=>form('Add note',noteF,{},d=>put('notes',0,{title:d.title.trim(),body:d.body||'',pinned:false})),
+ editNote:id=>form('Edit note',noteF,find('notes',id),d=>put('notes',id,{title:d.title.trim(),body:d.body||''})),
+ pinNote:id=>put('notes',id,{pinned:!find('notes',id).pinned}).catch(e=>toast(e.message)),
+ delNote:async id=>{if(await ask('Delete this note?'))del('notes',id).catch(e=>toast(e.message))},
+ addTask:()=>form('Add task',taskF,{priority:'MEDIUM',due:today()},d=>put('tasks',0,{title:d.title.trim(),body:d.body||'',due:d.due,priority:d.priority,status:'PENDING'})),
+ editTask:id=>form('Edit task',taskF,find('tasks',id),d=>put('tasks',id,{title:d.title.trim(),body:d.body||'',due:d.due,priority:d.priority})),
+ doneTask:id=>put('tasks',id,{status:find('tasks',id).status=='COMPLETED'?'PENDING':'COMPLETED'}).catch(e=>toast(e.message)),
+ delTask:async id=>{if(await ask('Delete this task?'))del('tasks',id).catch(e=>toast(e.message))},
+ read:id=>markRead([id]),readAll:()=>markRead(unread().map(r=>r.id)),
+ bgPick:()=>$('#bgf').click(),
+ bgReset:async()=>{if(await ask('Reset background to default?'))del('settings','background').catch(e=>toast(e.message))},
+ uAct:id=>F.updateDoc(F.doc(db,'users',id),{active:!find('users',id).active}).catch(e=>toast(e.message)),
+ uRole:id=>F.updateDoc(F.doc(db,'users',id),{role:find('users',id).role=='admin'?'user':'admin'}).catch(e=>toast(e.message)),
+ uDel:async id=>{if(await ask('Remove this user profile? (They lose access.)'))del('users',id).catch(e=>toast(e.message))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const f=A_[b.dataset.a];if(f)f(b.dataset.id)});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.f;if(k){S.f[k]=e.target.value;refresh()}});
+addEventListener('popstate',e=>{if($('#modal').classList.contains('on'))close();else if(S.p&&S.p.active)go((e.state&&e.state.t)||'home',false)});
+}
+</script></body></html>
